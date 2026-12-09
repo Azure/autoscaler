@@ -1,6 +1,5 @@
 # CodeQL analysis for Continuous SDL / S360 compliance.
-# Uses build-mode: autobuild (buildless Go extraction) because this is a large,
-# multi-module repository where autobuild is unreliable.
+# Uses build-mode: autobuild for Go and build-mode: none for Python.
 name: "CodeQL"
 
 on:
@@ -17,7 +16,7 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze (go)
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -26,7 +25,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ["go"]
+        include:
+          - language: go
+            build-mode: autobuild
+          - language: python
+            build-mode: none
 
     steps:
       - name: Checkout repository
@@ -36,7 +39,7 @@ jobs:
         uses: github/codeql-action/init@4dd16135b69a43b6c8efb853346f8437d92d3c93 # v3.26.6
         with:
           languages: ${{ matrix.language }}
-          build-mode: autobuild
+          build-mode: ${{ matrix.build-mode }}
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@4dd16135b69a43b6c8efb853346f8437d92d3c93 # v3.26.6
